@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+const { title = 'Felix 的小站', description = '记录生活、技术和折腾的乐趣' } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Felix 的小站" href="/rss.xml" />
+    <script is:inline>
+      const t = localStorage.getItem('theme');
+      if (t) document.documentElement.dataset.theme = t;
+      else if (matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = 'dark';
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site">
+        <div class="row">
+          <div>
+            <a class="logo" href="/">Felix 的小站</a>
+            <div class="tagline">记录生活、技术和折腾的乐趣</div>
+          </div>
+          <nav>
+            <a href="/">文章</a>
+            <a href="/tags">标签</a>
+            <a href="/about">关于</a>
+            <a href="/rss.xml">RSS</a>
+            <button class="theme" id="theme-btn" aria-label="切换深色模式">深色</button>
+          </nav>
+        </div>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer class="site">
+        © {new Date().getFullYear()} Felix · 用 Astro 搭建，托管在免费平台上
+      </footer>
+    </div>
+    <script is:inline>
+      document.getElementById('theme-btn').addEventListener('click', () => {
+        const el = document.documentElement;
+        const next = el.dataset.theme === 'dark' ? 'light' : 'dark';
+        el.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+    </script>
+  </body>
+</html>

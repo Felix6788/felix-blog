@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const posts = await getCollection('posts', ({ data }) => !data.draft);
+const counts = new Map();
+for (const p of posts) for (const t of p.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+<Base title="标签 · Felix 的小站">
+  <h1>标签</h1>
+  <p>
+    {tags.map(([t, n]) => <a class="tag" href={`/tags/${t}`} style="font-size:15px;padding:4px 14px">{t} ({n})</a>)}
+  </p>
+</Base>
