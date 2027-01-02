@@ -1,0 +1,88 @@
+---
+import { API_BASE } from '../config';
+const { slug } = Astro.props;
+---
+{API_BASE && (
+  <section class="comments" id="comments">
+    <h2>留言</h2>
+    <div id="comment-list"><p class="meta">加载中…</p></div>
+    <form id="comment-form">
+      <input id="comment-nickname" maxlength="30" placeholder="昵称（可空）" autocomplete="nickname" />
+      <textarea id="comment-content" rows="3" maxlength="1000" placeholder="写点什么…" required></textarea>
+      <input id="comment-website" name="website" tabindex="-1" autocomplete="off"
+             style="position:absolute;left:-9999px" aria-hidden="true" />
+      <div class="comment-actions">
+        <span id="comment-msg" class="meta"></span>
+        <button type="submit">发表留言</button>
+      </div>
+    </form>
+  </section>
+)}
+<script define:vars={{ slug, API_BASE }}>
+  if (API_BASE) {
+    const list = document.getElementById('comment-list');
+    const msg = document.getElementById('comment-msg');
+    const nicknameInput = document.getElementById('comment-nickname');
+    nicknameInput.value = localStorage.getItem('comment_nickname') || '';
+
+    function renderComment(c) {
+      const div = document.createElement('div');
+      div.className = 'comment';
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = c.nickname + ' · ' + String(c.created_at).slice(0, 16);
+      const text = document.createElement('div');
+      text.textContent = c.content;   // textContent 渲染，留言里的 HTML 不会被执行
+      div.append(meta, text);
+      return div;
+    }
+
+    async function load() {
+      try {
+        const r = await fetch(API_BASE + '/comments?slug=' + encodeURIComponent(slug));
+        const data = await r.json();
+        list.textContent = '';
+        if (!data.comments || !data.comments.length) {
+          list.innerHTML = '<p class="meta">还没有留言，来抢沙发。</p>';
+          return;
+        }
+        data.comments.forEach((c) => list.append(renderComment(c)));
+      } catch {
+        list.innerHTML = '<p class="meta">留言加载失败，稍后再试。</p>';
+      }
+    }
+    load();
+
+    document.getElementById('comment-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const content = document.getElementById('comment-content').value.trim();
+      if (!content) return;
+      msg.textContent = '发送中…';
+      try {
+        const r = await fetch(API_BASE + '/comment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            slug,
+            nickname: nicknameInput.value.trim(),
+            content,
+            website: document.getElementById('comment-website').value,
+          }),
+        });
+        const data = await r.json();
+        if (!r.ok) { msg.textContent = data.error || '发送失败'; return; }
+        localStorage.setItem('comment_nickname', nicknameInput.value.trim());
+        document.getElementById('comment-content').value = '';
+        if (data.status === 'pending') {
+          msg.textContent = '留言已收到，链接有点多，等站长审核后显示。';
+        } else {
+          msg.textContent = '';
+          if (list.querySelector('p')) list.textContent = '';
+          list.append(renderComment(data.comment));
+        }
+      } catch {
+        msg.textContent = '网络出错，稍后再试。';
+      }
+    });
+  }
+</script>

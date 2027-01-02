@@ -1,0 +1,10 @@
+# Cloudflare Pages 配置：静态博客 + Functions 后端 + D1 数据库
+name = "felix-blog"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# 留言/统计数据库，Functions 里通过 env.DB 访问
+[[d1_databases]]
+binding = "DB"
+database_name = "felix-blog-comments"
+database_id = "b874dfcc-3354-4549-b442-becf3e073cb2"

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>留言管理 · Felix 的小站</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; line-height: 1.6; }
+  input { padding: 8px 12px; width: 320px; max-width: 70%; }
+  button { padding: 8px 14px; cursor: pointer; }
+  .item { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .meta { color: #888; font-size: 13px; }
+  .pending { border-color: #e0a800; background: #fffbe6; }
+</style>
+</head>
+<body>
+<h1>留言管理</h1>
+<p>输入 config.php 里设的管理口令，查看最近 100 条留言。口令只存在你这台设备的浏览器里。</p>
+<input id="token" type="password" placeholder="管理口令" />
+<button id="load">加载留言</button>
+<div id="list"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+$('#token').value = localStorage.getItem('admin_token') || '';
+async function api(action, payload) {
+  const r = await fetch('api.php?action=' + action, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Token': $('#token').value },
+    body: JSON.stringify(payload || {}),
+  });
+  return r.json();
+}
+async function load() {
+  localStorage.setItem('admin_token', $('#token').value);
+  const data = await api('admin_list');
+  const list = $('#list');
+  list.textContent = '';
+  if (data.error) { list.textContent = data.error; return; }
+  if (!data.comments.length) { list.textContent = '还没有留言。'; return; }
+  for (const c of data.comments) {
+    const div = document.createElement('div');
+    div.className = 'item' + (c.status === 'pending' ? ' pending' : '');
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `#${c.id} · ${c.post_slug} · ${c.nickname} · ${c.created_at}` +
+      (c.status === 'pending' ? ' · 待审核' : '');
+    const text = document.createElement('div');
+    text.textContent = c.content;
+    div.append(meta, text);
+    if (c.status === 'pending') {
+      const ok = document.createElement('button');
+      ok.textContent = '通过';
+      ok.onclick = async () => { await api('admin_approve', { id: c.id }); load(); };
+      div.append(ok);
+    }
+    const del = document.createElement('button');
+    del.textContent = '删除';
+    del.onclick = async () => { if (confirm('删掉这条留言？')) { await api('admin_delete', { id: c.id }); load(); } };
+    div.append(del);
+    list.append(div);
+  }
+}
+$('#load').onclick = load;
+</script>
+</body>
+</html>

@@ -1,3 +1,7 @@
 node_modules/
 dist/
 .astro/
+backend/config.php
+
+.wrangler/
+.dev.vars

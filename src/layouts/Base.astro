@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { API_BASE } from '../config';
 const { title = 'Felix 的小站', description = '记录生活、技术和折腾的乐趣' } = Astro.props;
 ---
 <!doctype html>
@@ -40,6 +41,7 @@ const { title = 'Felix 的小站', description = '记录生活、技术和折腾
       </main>
       <footer class="site">
         © {new Date().getFullYear()} Felix · 用 Astro 搭建，托管在免费平台上
+        <span id="view-stats"></span>
       </footer>
     </div>
     <script is:inline>
@@ -49,6 +51,21 @@ const { title = 'Felix 的小站', description = '记录生活、技术和折腾
         el.dataset.theme = next;
         localStorage.setItem('theme', next);
       });
+    </script>
+    <script define:vars={{ API_BASE }}>
+      if (API_BASE) {
+        fetch(API_BASE + '/view', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path: location.pathname }),
+        })
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.ok) document.getElementById('view-stats').textContent =
+              ' · 本页阅读 ' + d.page_views + ' · 全站 ' + d.total_views;
+          })
+          .catch(() => {});
+      }
     </script>
   </body>
 </html>

@@ -80,3 +80,20 @@ footer.site {
   border-top: 1px solid var(--border); margin-top: 64px; padding: 24px 0 40px;
   color: var(--muted); font-size: 13.5px; text-align: center;
 }
+
+.comments { margin-top: 56px; border-top: 1px solid var(--border); padding-top: 8px; }
+.comments h2 { font-size: 21px; }
+.comment { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.comment .meta { margin-bottom: 2px; }
+#comment-form { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+#comment-form input, #comment-form textarea {
+  padding: 10px 14px; font-size: 15px; font-family: inherit;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); resize: vertical;
+}
+.comment-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.comment-actions button {
+  background: var(--accent); color: #fff; border: none; border-radius: 999px;
+  padding: 8px 22px; font-size: 15px; cursor: pointer; font-family: inherit;
+}
+.comment-actions button:hover { opacity: .88; }
